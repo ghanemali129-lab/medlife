@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#10233f">
+<meta name="description" content="منظم الدراسة والحياة اليومية لطالب الطب">
+<link rel="manifest" href="manifest.json">
+<title>MedLife | منظّم طالب الطب</title>
+<style>
+:root{--bg:#0b1424;--panel:#14243a;--panel2:#1b304b;--text:#eef4ff;--muted:#a9bad0;--accent:#56c7bd;--line:#29415f;--danger:#ff7777}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(180deg,#0d1b30,#091321);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh}
+header{padding:22px 18px 14px;max-width:760px;margin:auto}h1{font-size:25px;margin:0 0 5px}header p{margin:0;color:var(--muted);font-size:14px}
+main{max-width:760px;margin:auto;padding:0 14px 90px}.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:10px 0 16px}
+.tab{border:1px solid var(--line);background:var(--panel);color:var(--muted);padding:11px 3px;border-radius:13px;font-size:13px}
+.tab.active{background:#1b4554;color:#fff;border-color:var(--accent)}
+section.page{display:none}section.page.active{display:block}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:15px;margin-bottom:12px}
+h2{font-size:18px;margin:0 0 12px}.muted{color:var(--muted);font-size:13px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.stat{background:var(--panel2);padding:12px;border-radius:13px;text-align:center}.stat b{display:block;font-size:23px;color:var(--accent)}
+input,textarea,select{width:100%;background:#0d1a2b;color:var(--text);border:1px solid var(--line);border-radius:11px;padding:12px;font:inherit;margin:5px 0 9px}textarea{min-height:90px;resize:vertical}
+button{font:inherit;cursor:pointer}.primary{background:var(--accent);color:#08202a;border:0;border-radius:11px;padding:11px 15px;font-weight:700}.secondary{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:8px 11px}.delete{color:var(--danger);background:transparent;border:0;padding:7px}
+.item{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;border-top:1px solid var(--line);padding:11px 0}.item:first-child{border-top:0}.item p{margin:3px 0;color:var(--muted);font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere}.item strong{overflow-wrap:anywhere}
+.row{display:flex;gap:8px;align-items:center}.row>*{flex:1}.empty{color:var(--muted);text-align:center;padding:18px}
+footer{position:fixed;bottom:0;left:0;right:0;background:#0b1424ee;border-top:1px solid var(--line);padding:10px;text-align:center;color:var(--muted);font-size:12px;backdrop-filter:blur(8px)}
+label{font-size:13px;color:var(--muted)}.check{width:auto;margin-left:8px}
+@media(min-width:600px){.tabs{grid-template-columns:repeat(4,1fr)}}
+</style>
+</head>
+<body>
+<header><h1>MedLife <span style="color:var(--accent)">+</span></h1><p>مساحتك لتنظيم دراسة الطب وحياتك اليومية</p></header>
+<main>
+<nav class="tabs">
+<button class="tab active" data-tab="home">الرئيسية</button>
+<button class="tab" data-tab="tasks">المهام</button>
+<button class="tab" data-tab="subjects">المواد</button>
+<button class="tab" data-tab="notes">الملاحظات</button>
+</nav>
+<section id="home" class="page active">
+<div class="card"><h2>أهلاً بك 👋</h2><p class="muted">رتّب يومك وابدأ بخطوة صغيرة. بياناتك محفوظة على هذا الجهاز.</p>
+<div class="stats"><div class="stat"><b id="taskCount">0</b><span class="muted">كل المهام</span></div><div class="stat"><b id="doneCount">0</b><span class="muted">منجزة</span></div><div class="stat"><b id="subjectCount">0</b><span class="muted">مواد</span></div></div></div>
+<div class="card"><h2>إضافة مهمة سريعة</h2><input id="quickTask" placeholder="مثلاً: مراجعة محاضرة القلب"><button class="primary" onclick="addQuickTask()">إضافة المهمة</button></div>
+<div class="card"><h2>تذكير</h2><p class="muted">هذه النسخة تحفظ البيانات محلياً ولا تحتاج اتصالاً بالإنترنت بعد تحميلها أول مرة. لا تحذف بيانات المتصفح قبل تصدير نسخة احتياطية.</p><button class="secondary" onclick="exportData()">تصدير نسخة احتياطية</button> <button class="secondary" onclick="document.getElementById('importFile').click()">استيراد نسخة</button><input id="importFile" type="file" accept="application/json" hidden onchange="importData(event)"></div>
+</section>
+<section id="tasks" class="page">
+<div class="card"><h2>مهامي</h2><input id="taskTitle" placeholder="عنوان المهمة"><div class="row"><input id="taskDate" type="date"><select id="taskPriority"><option value="عادية">أولوية عادية</option><option value="مهمة">مهمة</option><option value="عاجلة">عاجلة</option></select></div><button class="primary" onclick="addTask()">حفظ المهمة</button></div>
+<div class="card"><div id="taskList"></div></div>
+</section>
+<section id="subjects" class="page">
+<div class="card"><h2>موادي الطبية</h2><input id="subjectName" placeholder="اسم المادة"><input id="subjectDetails" placeholder="مثلاً: الفصل الدراسي أو ملاحظات"><button class="primary" onclick="addSubject()">إضافة مادة</button></div>
+<div class="card"><div id="subjectList"></div></div>
+</section>
+<section id="notes" class="page">
+<div class="card"><h2>ملاحظاتي</h2><input id="noteTitle" placeholder="عنوان الملاحظة"><textarea id="noteBody" placeholder="اكتب ملخصاً أو معلومة تريد الرجوع إليها..."></textarea><button class="primary" onclick="addNote()">حفظ الملاحظة</button></div>
+<div class="card"><div id="noteList"></div></div>
+</section>
+</main>
+<footer>MedLife • نسخة أولية تعمل محلياً على جهازك</footer>
+<script>
+const KEY='medlife_v1';
+let data=load();
+function load(){try{return JSON.parse(localStorage.getItem(KEY))||{tasks:[],subjects:[],notes:[]}}catch(e){return{tasks:[],subjects:[],notes:[]}}}
+function save(){localStorage.setItem(KEY,JSON.stringify(data));render()}
+function id(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.tab,.page').forEach(x=>x.classList.remove('active'));b.classList.add('active');document.getElementById(b.dataset.tab).classList.add('active')}));
+function addQuickTask(){let v=document.getElementById('quickTask').value.trim();if(!v)return;data.tasks.unshift({id:id(),title:v,date:'',priority:'عادية',done:false});document.getElementById('quickTask').value='';save()}
+function addTask(){let title=document.getElementById('taskTitle').value.trim();if(!title)return alert('اكتب عنوان المهمة أولاً');data.tasks.unshift({id:id(),title,date:document.getElementById('taskDate').value,priority:document.getElementById('taskPriority').value,done:false});document.getElementById('taskTitle').value='';document.getElementById('taskDate').value='';save()}
+function toggleTask(i){data.tasks[i].done=!data.tasks[i].done;save()}
+function del(arr,i){if(confirm('متأكد من الحذف؟')){data[arr].splice(i,1);save()}}
+function addSubject(){let name=document.getElementById('subjectName').value.trim();if(!name)return alert('اكتب اسم المادة');data.subjects.unshift({id:id(),name,details:document.getElementById('subjectDetails').value.trim()});document.getElementById('subjectName').value='';document.getElementById('subjectDetails').value='';save()}
+function addNote(){let title=document.getElementById('noteTitle').value.trim(),body=document.getElementById('noteBody').value.trim();if(!title||!body)return alert('اكتب عنوان ومحتوى الملاحظة');data.notes.unshift({id:id(),title,body,date:new Date().toLocaleDateString('ar')});document.getElementById('noteTitle').value='';document.getElementById('noteBody').value='';save()}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function render(){
+ document.getElementById('taskCount').textContent=data.tasks.length;document.getElementById('doneCount').textContent=data.tasks.filter(x=>x.done).length;document.getElementById('subjectCount').textContent=data.subjects.length;
+ document.getElementById('taskList').innerHTML=data.tasks.length?data.tasks.map((t,i)=>`<div class="item"><div><label><input class="check" type="checkbox" ${t.done?'checked':''} onchange="toggleTask(${i})"><strong style="${t.done?'text-decoration:line-through;color:#9eb0c5':''}">${esc(t.title)}</strong></label><p>${esc(t.priority)} ${t.date?'• '+esc(t.date):''}</p></div><button class="delete" onclick="del('tasks',${i})">حذف</button></div>`).join(''):'<div class="empty">ما عندك مهام حالياً</div>';
+ document.getElementById('subjectList').innerHTML=data.subjects.length?data.subjects.map((s,i)=>`<div class="item"><div><strong>${esc(s.name)}</strong><p>${esc(s.details)}</p></div><button class="delete" onclick="del('subjects',${i})">حذف</button></div>`).join(''):'<div class="empty">أضف أول مادة دراسية</div>';
+ document.getElementById('noteList').innerHTML=data.notes.length?data.notes.map((n,i)=>`<div class="item"><div><strong>${esc(n.title)}</strong><p>${esc(n.body)}</p><p>${esc(n.date)}</p></div><button class="delete" onclick="del('notes',${i})">حذف</button></div>`).join(''):'<div class="empty">ملاحظاتك المحفوظة ستظهر هنا</div>';
+}
+function exportData(){let a=document.createElement('a'),u=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));a.href=u;a.download='medlife-backup.json';a.click();URL.revokeObjectURL(u)}
+function importData(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let x=JSON.parse(r.result);if(!x.tasks||!x.subjects||!x.notes)throw 0;data=x;save();alert('تم استيراد النسخة')}catch(_){alert('الملف غير صالح')}};r.readAsText(f)}
+if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}))}
+render();
+</script>
+</body></html>

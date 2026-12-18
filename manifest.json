@@ -1,0 +1,10 @@
+{
+  "name": "MedLife - منظم طالب الطب",
+  "short_name": "MedLife",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#0b1424",
+  "theme_color": "#10233f",
+  "lang": "ar",
+  "dir": "rtl"
+}
